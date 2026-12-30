@@ -11,7 +11,7 @@ use crate::theme::Palette;
 const CELL: f32 = 24.0;
 const BOLD_EVERY: i32 = 5;
 /// How far the grid pans in a second, in points, on each axis.
-const SPEED: f32 = 8.0;
+const SPEED: f32 = 4.0;
 /// The bold lines' strength, as a part of the palette's outline: the most
 /// and the least. Thin lines have [`THIN`] of it.
 const STRONGEST: f32 = 0.9;
