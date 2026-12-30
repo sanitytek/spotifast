@@ -55,27 +55,8 @@ fn contrast(a: egui::Color32, b: egui::Color32) -> f32 {
     (a.max(b) + 0.05) / (a.min(b) + 0.05)
 }
 
-/// Pairs under 4.5 that the files from WireTheme have today. They need a
-/// change of colour there, not here. A pair that is not listed fails.
-const WEAK: [&str; 14] = [
-    "Wire Cloud.json: danger on surface_active",
-    "Wire Cloud.json: dim on surface_active",
-    "Wire Cloud.json: warning on panel",
-    "Wire Cloud.json: warning on surface_active",
-    "Wire Day.json: warning on panel",
-    "Wire Day.json: warning on surface",
-    "Wire Day.json: warning on surface_active",
-    "Wire Day.json: warning on surface_hover",
-    "Wire Night.json: dim on surface_active",
-    "Wire Slate.json: accent on surface_active",
-    "Wire Slate.json: danger on surface_active",
-    "Wire Slate.json: dim on surface_active",
-    "Wire Slate.json: secondary on surface_active",
-    "Wire Slate.json: warning on surface_active",
-];
-
 #[test]
-fn the_four_themes_read_and_only_known_pairs_lack_contrast() {
+fn every_text_is_readable_on_every_ground_of_the_four_themes() {
     let mut weak = Vec::new();
     for (name, _) in fork::THEMES {
         let p: theme::Palette = fork::theme(name).expect(name).palette;
@@ -94,6 +75,7 @@ fn the_four_themes_read_and_only_known_pairs_lack_contrast() {
             ("surface_hover", p.surface_hover),
             ("surface_active", p.surface_active),
             ("overlay", p.overlay),
+            ("the tinted top of a page", p.window.blend(p.tint)),
         ];
         for (ink, color) in inks {
             for (ground, behind) in grounds {
@@ -104,8 +86,7 @@ fn the_four_themes_read_and_only_known_pairs_lack_contrast() {
         }
         assert!(contrast(p.on_accent, p.accent) >= 4.5, "{name}: on_accent");
     }
-    weak.sort();
-    assert_eq!(weak, WEAK);
+    assert!(weak.is_empty(), "{weak:#?}");
 }
 
 #[test]

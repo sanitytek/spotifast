@@ -96,19 +96,16 @@ fn inter(weight: fastframe_fonts::Weight) -> egui::FontFamily {
     egui::FontFamily::Name(format!("list-{}", weight.name()).into())
 }
 
-/// The font of the lists of songs and playlists: Geist Mono like the rest,
-/// or Inter, whose narrower letters fit longer names, when the program is
-/// started with WIRETUNE_INTER_LISTS set. It is there to compare the two.
+/// The font of the lists of songs and playlists: Inter, whose narrower
+/// letters fit longer names than the Geist Mono of the rest.
 pub fn list_font(font: egui::FontId) -> egui::FontId {
-    static INTER: std::sync::LazyLock<Option<[(egui::FontFamily, egui::FontFamily); 3]>> =
-        std::sync::LazyLock::new(|| {
-            let wanted = !cfg!(test) && std::env::var_os("WIRETUNE_INTER_LISTS").is_some();
-            wanted.then(|| LIST_WEIGHTS.map(|weight| (weight.family(), inter(weight))))
-        });
-    let Some(families) = INTER.as_ref() else {
+    static INTER: std::sync::LazyLock<[(egui::FontFamily, egui::FontFamily); 3]> =
+        std::sync::LazyLock::new(|| LIST_WEIGHTS.map(|weight| (weight.family(), inter(weight))));
+    // The original's unit tests measure its own type.
+    if cfg!(test) {
         return font;
-    };
-    match families.iter().find(|(own, _)| *own == font.family) {
+    }
+    match INTER.iter().find(|(own, _)| *own == font.family) {
         Some((_, family)) => egui::FontId::new(font.size, family.clone()),
         None => font,
     }

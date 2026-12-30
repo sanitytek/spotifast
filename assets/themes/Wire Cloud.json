@@ -9,14 +9,14 @@
     "outline": "#A2B1BB",
     "text": "#1C2733",
     "secondary": "#42505F",
-    "dim": "#485664",
+    "dim": "#445260",
     "accent": "#97212F",
     "accent_hover": "#7E2230",
     "on_accent": "#D5DDE1",
-    "danger": "#A3180F",
-    "warning": "#8A4216",
+    "danger": "#A01810",
+    "warning": "#7F3F19",
     "overlay": "#D5DDE1",
     "shadow": "#00000028",
-    "tint": "#97212F20"
+    "tint": "#97212F14"
   }
 }

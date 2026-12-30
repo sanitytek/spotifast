@@ -5,15 +5,20 @@ use egui::{Color32, Context, Id, Stroke};
 
 use crate::app::App;
 use crate::power::Budget;
+use crate::theme::Palette;
 
 /// The grid's squares, in points; every fifth line is a bold one.
 const CELL: f32 = 24.0;
 const BOLD_EVERY: i32 = 5;
 /// How far the grid pans in a second, in points, on each axis.
 const SPEED: f32 = 8.0;
-/// The lines' strength, as parts of the palette's outline.
-const THIN: f32 = 0.45;
-const BOLD: f32 = 0.9;
+/// The bold lines' strength, as a part of the palette's outline: the most
+/// and the least. Thin lines have [`THIN`] of it.
+const STRONGEST: f32 = 0.9;
+const FAINTEST: f32 = 0.1;
+const THIN: f32 = 0.6;
+/// The contrast text keeps where a line runs behind it.
+const READABLE: f32 = 4.5;
 
 /// How far the grid has panned, and when it was last moved on.
 #[derive(Clone, Copy, Default)]
@@ -29,9 +34,10 @@ pub fn paint(app: &App, ui: &egui::Ui) {
     let offset = pan(ui.ctx(), app.budget == Budget::Normal);
     let area = ui.clip_rect().intersect(ui.ctx().content_rect());
     let outline = app.palette.outline;
+    let strength = strength(&app.palette);
     let painter = ui.painter();
     for bold in [false, true] {
-        let color: Color32 = outline.gamma_multiply(if bold { BOLD } else { THIN });
+        let color: Color32 = outline.gamma_multiply(if bold { strength } else { strength * THIN });
         let stroke = Stroke::new(1.0, color);
         for x in lines(area.left(), area.right(), offset, bold) {
             painter.vline(x, area.y_range(), stroke);
@@ -40,6 +46,37 @@ pub fn paint(app: &App, ui: &egui::Ui) {
             painter.hline(area.x_range(), y, stroke);
         }
     }
+}
+
+/// The strongest the bold lines can be with every text still readable on
+/// them, on the page, its tinted top and the panels.
+fn strength(palette: &Palette) -> f32 {
+    let mut strength = STRONGEST;
+    while strength > FAINTEST && weakest_text(palette, strength) < READABLE {
+        strength -= 0.05;
+    }
+    strength.max(FAINTEST)
+}
+
+/// The lowest contrast of the palette's texts on a line of `strength`.
+fn weakest_text(palette: &Palette, strength: f32) -> f32 {
+    let line = palette.outline.gamma_multiply(strength);
+    let top = palette.window.blend(palette.tint);
+    [palette.window, top, palette.panel]
+        .into_iter()
+        .flat_map(|ground| {
+            let behind = luminance(ground.blend(line));
+            [palette.text, palette.secondary, palette.dim, palette.accent].map(|ink| {
+                let ink = luminance(ink);
+                (ink.max(behind) + 0.05) / (ink.min(behind) + 0.05)
+            })
+        })
+        .fold(f32::INFINITY, f32::min)
+}
+
+fn luminance(color: Color32) -> f32 {
+    let [r, g, b, _] = egui::Rgba::from(color).to_array();
+    0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
 /// Where the thin or the bold lines cross `from..to`.
@@ -82,6 +119,17 @@ fn pan(ctx: &Context, moving: bool) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn text_stays_readable_on_the_lines_of_the_four_themes() {
+        for (name, _) in crate::fork::THEMES {
+            let palette = crate::fork::theme(name).expect(name).palette;
+            let strength = strength(&palette);
+            let weakest = weakest_text(&palette, strength);
+            println!("{name}: strength {strength:.2}, weakest text {weakest:.2}");
+            assert!(weakest >= READABLE, "{name}: {weakest}");
+        }
+    }
 
     #[test]
     fn every_fifth_line_is_bold_and_none_is_drawn_twice() {

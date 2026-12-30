@@ -9,7 +9,7 @@
     "outline": "#3E3A5C",
     "text": "#F2F0FF",
     "secondary": "#B9B6CC",
-    "dim": "#918FA2",
+    "dim": "#9896A9",
     "accent": "#B792FF",
     "accent_hover": "#C3A5FF",
     "on_accent": "#14131F",
@@ -17,6 +17,6 @@
     "warning": "#FFB45C",
     "overlay": "#14131F",
     "shadow": "#00000080",
-    "tint": "#B792FF30"
+    "tint": "#7B4FD040"
   }
 }
