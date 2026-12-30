@@ -147,7 +147,7 @@ pub const NO_DEVICES: &str = "[]";
 /// copy elsewhere, and the `spotifast` command it runs reaches it.
 fn slot() -> fastframe_instance::Slot {
     #[cfg(not(windows))]
-    let slot = fastframe_instance::Slot::new(NAME);
+    let slot = fastframe_instance::Slot::new(crate::fork::ID);
     #[cfg(windows)]
     let slot = fastframe_instance::Slot::at(
         crate::paths::AppDirs::installed().state.join("instance"),

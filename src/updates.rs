@@ -61,6 +61,7 @@ pub const CONFIG: UpdateConfig = UpdateConfig {
 
 /// An updater on Spotifast's HTTP client, through the configured proxy.
 pub fn updater(proxy: &crate::settings::ProxyConfig) -> anyhow::Result<Updater> {
+    anyhow::ensure!(crate::fork::UPDATES, "this fork does not update itself");
     cached_updater(&UPDATER, proxy, || {
         let builder = crate::http::blocking_builder(proxy).map_err(anyhow::Error::msg)?;
         Ok(Updater::new(CONFIG, ReqwestTransport::new(builder)?))
@@ -108,6 +109,9 @@ pub fn offer(release: &str, automatic: bool, newest_run: Option<&str>) -> Offer 
 /// helper took it and this process must quit now; it relaunches Spotifast
 /// with `arguments` once the new version is in place.
 pub fn install_kept(automatic: bool, newest_run: Option<&str>, arguments: Vec<String>) -> bool {
+    if !crate::fork::UPDATES {
+        return false;
+    }
     let updater = Updater::new(CONFIG, NoNetwork);
     let prepared = match updater.kept() {
         Ok(Some(prepared)) => prepared,

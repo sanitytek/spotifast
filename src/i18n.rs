@@ -2,7 +2,12 @@
 //! for every message a catalog has not translated yet. The interface follows
 //! the operating system's language unless Settings names another one.
 
-pub use fastframe_i18n::{gettext, ngettext, pgettext};
+pub use fastframe_i18n::{ngettext, pgettext};
+
+/// Translates `source`, with this fork's name in it ([`crate::fork::rename`]).
+pub fn gettext(locale: Locale, source: &'static str) -> std::borrow::Cow<'static, str> {
+    crate::fork::rename(fastframe_i18n::gettext(locale, source))
+}
 
 include!(concat!(env!("OUT_DIR"), "/catalogs.rs"));
 

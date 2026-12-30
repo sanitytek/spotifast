@@ -1050,7 +1050,7 @@ impl From<fastframe_audio::OpenError> for OpenError {
 }
 
 /// How the playback streams appear in system mixers.
-pub(crate) const MIXER_APP_NAME: &str = "Spotifast";
+pub(crate) const MIXER_APP_NAME: &str = crate::fork::NAME;
 pub(crate) const MIXER_ICON_NAME: &str = "spotifast";
 pub(crate) const MIXER_MEDIA_NAME: &str = "Spotify playback";
 

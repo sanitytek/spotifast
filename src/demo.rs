@@ -9272,7 +9272,7 @@ mod tests {
                             "{:?} is cut off at {size:?} in {state:?}",
                             text.galley.job.text
                         );
-                        if text.galley.job.text == "Spotifast" {
+                        if text.galley.job.text == crate::fork::NAME {
                             title = Some(rect);
                         }
                     }

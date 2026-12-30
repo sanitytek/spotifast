@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 /// logs of its runs.
 const FOLDERS: fastframe_dirs::App = fastframe_dirs::App {
     not_copied: &["instance", "spotifast.log", "spotifast.1.log", "panic.log"],
-    ..fastframe_dirs::App::new("spotifast", "me", "paolino", "spotifast")
+    ..fastframe_dirs::App::new(crate::fork::ID, "io.github", "sanitytek", crate::fork::ID)
 };
 
 #[derive(Clone, Debug)]
@@ -299,9 +299,9 @@ fn account_file_name(account_id: &str) -> String {
 }
 
 /// What eframe remembers about the main window, in the folder it picks
-/// itself, which on Windows is `%APPDATA%\spotifast\data`.
+/// itself, which on Windows is `%APPDATA%\wiretune\data`.
 pub fn installed_window_file() -> Option<PathBuf> {
-    eframe::storage_dir("spotifast").map(|dir| dir.join("app.ron"))
+    eframe::storage_dir(crate::fork::ID).map(|dir| dir.join("app.ron"))
 }
 
 /// Gives a portable copy that has no window file yet a copy of `from`, so
@@ -463,11 +463,11 @@ mod tests {
         );
     }
 
-    /// Installed copies, and every copy on Linux and macOS, keep the folders
-    /// they always had.
+    /// The fork has folders of its own, apart from the original's.
     #[test]
-    fn the_per_user_folders_are_the_ones_spotifast_always_used() {
-        let Some(project) = directories::ProjectDirs::from("me", "paolino", "spotifast") else {
+    fn the_per_user_folders_are_not_spotifasts() {
+        let Some(project) = directories::ProjectDirs::from("io.github", "sanitytek", "wiretune")
+        else {
             return;
         };
         let dirs = AppDirs::installed();

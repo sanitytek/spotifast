@@ -1,3 +1,7 @@
+> **This is WireTune, a restyled fork of [Spotifast](https://github.com/crmne/spotifast) by Carmine Paolino.**
+> It has its own name, settings folder and themes, and it does not update itself.
+> Please don't report its problems to the original project. Everything below is the original's README.
+
 <p align="center">
   <img src="docs/assets/images/logo.svg" alt="Spotifast logo" width="88" height="88">
 </p>
