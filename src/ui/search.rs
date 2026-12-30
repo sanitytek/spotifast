@@ -327,10 +327,15 @@ fn top_result(
         let fill = if hovered {
             palette.surface_hover
         } else {
-            palette.surface
+            palette.panel
         };
-        ui.painter()
-            .rect_filled(rect, CornerRadius::same(theme::RADIUS), fill);
+        ui.painter().rect(
+            rect,
+            CornerRadius::same(theme::RADIUS),
+            fill,
+            egui::Stroke::new(1.0, palette.outline),
+            egui::StrokeKind::Inside,
+        );
         let image_rect =
             Rect::from_min_size(rect.min + vec2(20.0, 20.0), Vec2::splat(TOP_RESULT_ART));
         widgets::paint_shadow(ui, &palette, image_rect, if round { 48.0 } else { 6.0 });

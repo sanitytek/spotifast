@@ -129,3 +129,15 @@ fn a_first_start_follows_the_system_with_wire_day_and_night() {
     assert_eq!(names, ["Wire Day.json", "Wire Night.json"]);
     assert!(!first.accent_from_art);
 }
+
+/// Writes the icon's pixels for `packaging/windows/wiretune.ico`, by hand:
+/// `cargo test --test fork -- --ignored the_icons_pixels`.
+#[test]
+#[ignore = "writes files for the packaged icon"]
+fn the_icons_pixels() {
+    std::fs::create_dir_all("target/icon").unwrap();
+    for size in [16, 20, 24, 32, 40, 48, 64, 128, 256] {
+        let pixels = spotifast::wire::icon_rgba(size);
+        std::fs::write(format!("target/icon/{size}.rgba"), pixels).unwrap();
+    }
+}

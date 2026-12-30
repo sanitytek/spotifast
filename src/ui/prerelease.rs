@@ -297,7 +297,7 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui, data: &Prerelease) {
         ui,
         gettext(locale, "Track list preview"),
         theme::bold(24.0),
-        palette.text,
+        palette.accent,
     );
     ui.add_space(14.0);
     app.actions

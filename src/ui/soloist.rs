@@ -96,6 +96,7 @@ pub fn onboarding(app: &mut App, ui: &mut egui::Ui) {
             );
             let top = super::blend(palette.window, palette.accent, 0.10);
             super::widgets::paint_vertical_gradient(ui, rect, top, palette.window);
+            super::grid::paint(app, ui);
             let width = CARD.min(rect.width() - 32.0);
             let margin: i8 = if width < CARD { 24 } else { 32 };
             egui::ScrollArea::vertical()
@@ -108,13 +109,13 @@ pub fn onboarding(app: &mut App, ui: &mut egui::Ui) {
                         Frame::new()
                             .fill(palette.panel)
                             .stroke(Stroke::new(1.0, palette.outline))
-                            .corner_radius(CornerRadius::same(theme::RADIUS + 8))
+                            .corner_radius(CornerRadius::same(theme::RADIUS))
                             .inner_margin(Margin::same(margin))
                             .shadow(egui::epaint::Shadow {
                                 offset: [0, 16],
                                 blur: 48,
                                 spread: 0,
-                                color: palette.shadow,
+                                color: theme::SHADOW,
                             })
                             .show(ui, |ui| {
                                 ui.set_width(ui.available_width());
@@ -293,7 +294,7 @@ fn activity(ui: &mut egui::Ui, palette: &theme::Palette, label: &str) {
 fn device_name(ui: &mut egui::Ui, palette: &theme::Palette, name: &str) {
     Frame::new()
         .fill(palette.surface)
-        .corner_radius(CornerRadius::same(8))
+        .corner_radius(CornerRadius::same(theme::RADIUS))
         .inner_margin(Margin::symmetric(12, 9))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -403,8 +404,7 @@ fn key(app: &mut App, ui: &mut egui::Ui, failure: Option<Failure>) {
         );
         super::login::step(ui, &palette, 2, &gettext(locale, "Paste it here."), |ui| {
             let response = Frame::new()
-                .fill(palette.surface)
-                .corner_radius(CornerRadius::same(8))
+                .corner_radius(CornerRadius::same(theme::RADIUS))
                 .inner_margin(Margin::symmetric(12, 9))
                 .show(ui, |ui| {
                     super::widgets::text_edit(
@@ -609,7 +609,7 @@ fn pairing_help(app: &mut App, ui: &mut egui::Ui) {
     let locale = app.locale;
     Frame::new()
         .fill(palette.surface)
-        .corner_radius(CornerRadius::same(8))
+        .corner_radius(CornerRadius::same(theme::RADIUS))
         .inner_margin(Margin::same(12))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

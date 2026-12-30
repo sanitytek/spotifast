@@ -67,6 +67,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, connecting: bool) {
             fastframe_titlebar::drag(ui, drag_rect);
             let top = super::blend(palette.window, palette.accent, 0.10);
             super::widgets::paint_vertical_gradient(ui, rect, top, palette.window);
+            super::grid::paint(app, ui);
             let waiting = connecting || matches!(app.auth, AuthStatus::WaitingForBrowser { .. });
             let steps = !waiting && show_steps(app, &ctx);
             // Two columns share what the window has beside the card's
@@ -106,13 +107,13 @@ pub fn show(app: &mut App, ui: &mut egui::Ui, connecting: bool) {
             Frame::new()
                 .fill(palette.panel)
                 .stroke(Stroke::new(1.0, palette.outline))
-                .corner_radius(CornerRadius::same(theme::RADIUS + 8))
+                .corner_radius(CornerRadius::same(theme::RADIUS))
                 .inner_margin(Margin::same(36))
                 .shadow(egui::epaint::Shadow {
                     offset: [0, 16],
                     blur: 48,
                     spread: 0,
-                    color: palette.shadow,
+                    color: theme::SHADOW,
                 })
                 .show(&mut card_ui, |ui| {
                     let scroll = egui::ScrollArea::vertical()
@@ -211,7 +212,7 @@ fn sign_in_column(app: &mut App, ui: &mut egui::Ui, connecting: bool, beside: Op
         ui,
         crate::fork::NAME,
         theme::bold(if steps { 26.0 } else { 30.0 }),
-        palette.text,
+        palette.accent,
     );
     if !steps {
         theme::text(
@@ -374,8 +375,7 @@ fn client_id_field(app: &mut App, ui: &mut egui::Ui) {
     let locale = app.locale;
     let mut client_id = app.settings.web_client_id.clone().unwrap_or_default();
     let response = Frame::new()
-        .fill(palette.surface)
-        .corner_radius(CornerRadius::same(8))
+        .corner_radius(CornerRadius::same(theme::RADIUS))
         .inner_margin(Margin::symmetric(12, 9))
         .show(ui, |ui| {
             super::widgets::text_edit(
@@ -420,10 +420,10 @@ pub(super) fn step(
     ui.horizontal_top(|ui| {
         ui.spacing_mut().item_spacing.x = 10.0;
         let (badge, _) = ui.allocate_exact_size(Vec2::splat(22.0), egui::Sense::hover());
-        ui.painter().circle_filled(
+        ui.painter().circle_stroke(
             badge.center(),
-            11.0,
-            super::blend(palette.panel, palette.accent, 0.18),
+            10.0,
+            egui::Stroke::new(crate::wire::OUTLINE, palette.accent),
         );
         ui.painter().text(
             badge.center(),
@@ -455,7 +455,7 @@ fn setup_steps(app: &mut App, ui: &mut egui::Ui, width: f32) {
         ui,
         gettext(locale, "Register Spotifast"),
         theme::bold(18.0),
-        palette.text,
+        palette.accent,
     );
     wrapped(
         ui,
@@ -648,15 +648,22 @@ fn big_button_painted(ui: &mut egui::Ui, app: &App, label: &str, readable: bool)
     let fill = if muted {
         palette.surface_active
     } else if !ui.is_enabled() {
-        palette.accent.gamma_multiply(0.45)
+        palette.secondary
     } else if response.hovered() {
         palette.accent_hover
     } else {
         palette.accent
     };
-    ui.painter().rect_filled(rect, 23.0, fill);
+    // A word in four corners, on paper.
+    let color = if muted { palette.secondary } else { fill };
     ui.painter()
-        .galley(rect.center() - galley.size() / 2.0, galley, color);
+        .rect_filled(rect, CornerRadius::ZERO, palette.panel);
+    crate::wire::corners(ui.painter(), rect.shrink(6.0), color);
+    ui.painter().galley_with_override_text_color(
+        rect.center() - galley.size() / 2.0,
+        galley,
+        color,
+    );
     theme::focus_ring(ui, &response);
     response.clicked()
 }

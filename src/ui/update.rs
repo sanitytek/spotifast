@@ -23,13 +23,13 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
     let frame = Frame::new()
         .fill(palette.overlay)
         .stroke(Stroke::new(1.0, palette.outline))
-        .corner_radius(CornerRadius::same(theme::RADIUS + 4))
+        .corner_radius(CornerRadius::same(theme::RADIUS))
         .inner_margin(Margin::same(24))
         .shadow(egui::epaint::Shadow {
             offset: [0, 10],
             blur: 40,
             spread: 0,
-            color: palette.shadow,
+            color: theme::SHADOW,
         });
     egui::Window::new(title.as_ref())
         .id(egui::Id::unique("spotifast-update"))
@@ -42,7 +42,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
         .show(ctx, |ui| {
             ui.set_width(420.0_f32.min((ctx.content_rect().width() - 64.0).max(240.0)));
             ui.horizontal(|ui| {
-                theme::text(ui, title.as_ref(), theme::bold(20.0), palette.text);
+                theme::text(ui, title.as_ref(), theme::bold(20.0), palette.accent);
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     close |= theme::icon_button(
                         ui,

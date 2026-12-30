@@ -53,7 +53,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                 // Unreachable: returned early above. `super::palette` draws it.
                 Dialog::Palette => {}
                 Dialog::PersonalAppIntro => {
-                    theme::text(ui, gettext(locale, "Register Spotifast with Spotify"), theme::bold(20.0), palette.text);
+                    theme::text(ui, gettext(locale, "Register Spotifast with Spotify"), theme::bold(20.0), palette.accent);
                     ui.add_space(12.0);
                     ui.add(egui::Label::new(egui::RichText::new(gettext(locale, "You're on the shared sign-in Spotifast used before. Spotifast no longer offers it, and Spotify can stop accepting it at any time. Register Spotifast so nothing stops your music. It takes about two minutes.")).font(theme::regular(14.0)).color(palette.secondary)).wrap());
                     ui.add_space(10.0);
@@ -78,7 +78,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                             gettext(locale, "Remove from Your Library?")
                         },
                         theme::bold(20.0),
-                        palette.text,
+                        palette.accent,
                     );
                     ui.add_space(8.0);
                     let body = if owned {
@@ -135,7 +135,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                             gettext(locale, "Song already in this playlist")
                         },
                         theme::bold(20.0),
-                        palette.text,
+                        palette.accent,
                     );
                     ui.add_space(8.0);
                     let body = duplicate_message(locale, &playlist_name, &items, &duplicate_uris);
@@ -177,7 +177,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                     });
                 }
                 Dialog::Shortcuts => {
-                    theme::text(ui, gettext(locale, "Keyboard shortcuts"), theme::bold(20.0), palette.text);
+                    theme::text(ui, gettext(locale, "Keyboard shortcuts"), theme::bold(20.0), palette.accent);
                     ui.add_space(12.0);
                     // `theme::text` truncates, which in a grid makes each cell
                     // claim almost no width and turns "Ctrl+Shift+A" into
@@ -225,7 +225,7 @@ pub fn show(app: &mut App, ctx: &egui::Context) {
                         ui,
                         gettext(locale, "This account cannot play music here"),
                         theme::bold(20.0),
-                        palette.text,
+                        palette.accent,
                     );
                     ui.add_space(8.0);
                     ui.add(
@@ -344,8 +344,7 @@ fn text_field(
     focus: bool,
 ) -> egui::Response {
     let response = Frame::new()
-        .fill(palette.surface)
-        .corner_radius(CornerRadius::same(6))
+        .corner_radius(CornerRadius::same(theme::RADIUS))
         .inner_margin(Margin::symmetric(12, 8))
         .show(ui, |ui| {
             super::widgets::text_edit(
@@ -382,7 +381,7 @@ fn create_playlist(app: &mut App, ui: &mut egui::Ui) {
         ui,
         gettext(locale, "New playlist"),
         theme::bold(20.0),
-        palette.text,
+        palette.accent,
     );
     ui.add_space(12.0);
     theme::text(
@@ -481,7 +480,7 @@ fn edit_playlist(app: &mut App, ui: &mut egui::Ui) {
         ui,
         gettext(locale, "Edit details"),
         theme::bold(20.0),
-        palette.text,
+        palette.accent,
     );
     ui.add_space(12.0);
     egui::ScrollArea::vertical()
@@ -565,8 +564,7 @@ fn edit_playlist(app: &mut App, ui: &mut egui::Ui) {
                 palette.secondary,
             );
             Frame::new()
-                .fill(palette.surface)
-                .corner_radius(CornerRadius::same(6))
+                .corner_radius(CornerRadius::same(theme::RADIUS))
                 .inner_margin(Margin::symmetric(12, 8))
                 .show(ui, |ui| {
                     super::widgets::text_edit(
@@ -694,7 +692,7 @@ fn cover_art(app: &mut App, ctx: &egui::Context, url: &str, shown: Option<&str>,
             offset: [0, 10],
             blur: 40,
             spread: 0,
-            color: palette.shadow,
+            color: theme::SHADOW,
         }))
         .backdrop_color(egui::Color32::from_black_alpha(if palette.dark {
             190

@@ -39,6 +39,7 @@ pub fn side_panel(app: &mut App, ui: &mut egui::Ui) {
                 .inner_margin(Margin::symmetric(12, 12)),
         );
     let response = panel.show(ui, |ui| {
+        super::grid::paint(app, ui);
         // The panel sits where the Queue would, under the same controls.
         let window_controls =
             super::window_controls_reservation(ui.ctx(), true, false, ui.available_width());
@@ -52,7 +53,7 @@ pub fn side_panel(app: &mut App, ui: &mut egui::Ui) {
                     ui,
                     gettext(locale, "Listening activity"),
                     theme::bold(16.0),
-                    palette.text,
+                    palette.accent,
                 );
             },
             |ui| {
@@ -231,7 +232,12 @@ fn row(
             egui::Sides::new().shrink_left().show(
                 ui,
                 |ui| {
-                    theme::text(ui, &friend.user_name, theme::semibold(13.5), palette.text);
+                    theme::text(
+                        ui,
+                        &friend.user_name,
+                        theme::list(theme::semibold(13.5)),
+                        palette.text,
+                    );
                 },
                 |ui| {
                     if friend.playing {
@@ -239,7 +245,12 @@ fn row(
                             .on_hover_text(gettext(app.locale, "Listening now"));
                     } else {
                         let when = when(app.locale, friend.timestamp_ms, now);
-                        theme::text(ui, &when, theme::regular(11.5), palette.secondary);
+                        theme::text(
+                            ui,
+                            &when,
+                            theme::list(theme::regular(11.5)),
+                            palette.secondary,
+                        );
                     }
                 },
             );
@@ -337,7 +348,7 @@ fn row(
 const LISTENING_DOT: egui::Color32 = egui::Color32::from_rgb(66, 133, 244);
 /// The song, its artist and where it plays from share one style.
 fn line_font() -> egui::FontId {
-    theme::regular(12.5)
+    theme::list(theme::regular(12.5))
 }
 const CONTEXT_ICON: f32 = 13.0;
 

@@ -412,8 +412,7 @@ fn sort_menu(app: &mut App, ui: &mut egui::Ui, shelf: Filter, selected: LibraryS
             egui::RichText::new(label.as_ref()).font(theme::medium(13.0)),
         )
         .wrap()
-        .fill(app.palette.surface)
-        .corner_radius(12)
+        .fill(egui::Color32::TRANSPARENT)
         .min_size(vec2(0.0, 28.0)),
     );
     fastframe_ui::Menu::new().show(&response, |ui| {
@@ -590,6 +589,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
             bottom: if expanded_art { 0 } else { 8 },
         }));
     let response = panel.show(ui, |ui| {
+        super::grid::paint(app, ui);
         let art_rect = expanded_art.then(|| expanded_art_rect(ui));
         if let Some(rect) = art_rect.filter(|_| !floating_art) {
             reserve_expanded_art(ui, rect);
@@ -684,7 +684,7 @@ fn paint_expanded_art(app: &mut App, ui: &mut egui::Ui, rect: Rect) {
             spread: 0,
             color: egui::Color32::from_black_alpha(if palette.dark { 120 } else { 40 }),
         }
-        .as_shape(rect, egui::CornerRadius::same(8)),
+        .as_shape(rect, egui::CornerRadius::same(theme::RADIUS)),
     );
     super::widgets::playing_cover(
         ui,
@@ -1177,7 +1177,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
                         <= room
                 });
                 if let Some(size) = fits {
-                    theme::text(ui, heading, theme::bold(size), palette.text);
+                    theme::text(ui, heading, theme::bold(size), palette.accent);
                 }
             });
         });
@@ -1528,24 +1528,27 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
                 let mut cover_took_click = false;
                 if ui.is_rect_visible(rect) {
                     if active {
-                        ui.painter()
-                            .rect_filled(rect, CornerRadius::same(6), palette.surface);
+                        ui.painter().rect_filled(
+                            rect,
+                            CornerRadius::same(theme::RADIUS),
+                            palette.surface,
+                        );
                     } else if response.hovered() {
                         ui.painter().rect_filled(
                             rect,
-                            CornerRadius::same(6),
+                            CornerRadius::same(theme::RADIUS),
                             palette.surface_hover.gamma_multiply(0.6),
                         );
                     }
                     if drop_hover {
                         ui.painter().rect_filled(
                             rect,
-                            CornerRadius::same(6),
+                            CornerRadius::same(theme::RADIUS),
                             palette.accent.gamma_multiply(0.18),
                         );
                         ui.painter().rect_stroke(
                             rect,
-                            CornerRadius::same(6),
+                            CornerRadius::same(theme::RADIUS),
                             egui::Stroke::new(1.5, palette.accent),
                             egui::StrokeKind::Inside,
                         );
@@ -1589,7 +1592,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
                             text_right,
                             rect.center().y - if compact { 0.0 } else { 9.0 },
                             &entry.name,
-                            theme::medium(if compact { 13.5 } else { 14.0 }),
+                            theme::list(theme::medium(if compact { 13.5 } else { 14.0 })),
                             name_color,
                         );
                         if !compact {
@@ -1599,7 +1602,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
                                 text_right,
                                 rect.center().y + 10.0,
                                 &entry.subtitle,
-                                theme::regular(12.5),
+                                theme::list(theme::regular(12.5)),
                                 palette.secondary,
                             );
                         }
@@ -1621,7 +1624,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
                             text_right,
                             rect.center().y,
                             &entry.name,
-                            theme::medium(13.5),
+                            theme::list(theme::medium(13.5)),
                             name_color,
                         );
                     } else {
@@ -1662,7 +1665,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
                             text_right,
                             rect.center().y - 9.0,
                             &entry.name,
-                            theme::medium(14.0),
+                            theme::list(theme::medium(14.0)),
                             name_color,
                         );
                         crate::bidi::paint_line(
@@ -1671,7 +1674,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
                             text_right,
                             rect.center().y + 10.0,
                             &entry.subtitle,
-                            theme::regular(12.5),
+                            theme::list(theme::regular(12.5)),
                             palette.secondary,
                         );
                         // Hovering the art offers to play right from here.
@@ -1700,7 +1703,7 @@ fn contents(app: &mut App, ui: &mut egui::Ui, grid_art: Option<Rect>) {
                     if dragging_addition && !droppable {
                         ui.painter().rect_filled(
                             rect,
-                            CornerRadius::same(6),
+                            CornerRadius::same(theme::RADIUS),
                             palette.panel.gamma_multiply(0.5),
                         );
                     }
@@ -1885,13 +1888,13 @@ fn library_grid(
                             if active {
                                 ui.painter().rect_filled(
                                     rect,
-                                    CornerRadius::same(6),
+                                    CornerRadius::same(theme::RADIUS),
                                     palette.surface,
                                 );
                             } else if response.hovered() {
                                 ui.painter().rect_filled(
                                     rect,
-                                    CornerRadius::same(6),
+                                    CornerRadius::same(theme::RADIUS),
                                     palette.surface_hover.gamma_multiply(0.6),
                                 );
                             }
@@ -1900,7 +1903,7 @@ fn library_grid(
                             } else if entry.folder.is_some() {
                                 ui.painter().rect_filled(
                                     cover_rect,
-                                    CornerRadius::same(6),
+                                    CornerRadius::same(theme::RADIUS),
                                     palette.surface,
                                 );
                                 Icon::Library
@@ -1946,7 +1949,7 @@ fn library_grid(
                                     vec2(text_width, 18.0),
                                 ),
                                 &entry.name,
-                                theme::medium(13.5),
+                                theme::list(theme::medium(13.5)),
                                 if playing {
                                     palette.accent
                                 } else {
@@ -1960,7 +1963,7 @@ fn library_grid(
                                     vec2(text_width, 17.0),
                                 ),
                                 &entry.grid_subtitle,
-                                theme::regular(12.0),
+                                theme::list(theme::regular(12.0)),
                                 palette.secondary,
                             );
 
@@ -1979,7 +1982,7 @@ fn library_grid(
                             if dragging_addition && !droppable {
                                 ui.painter().rect_filled(
                                     rect,
-                                    CornerRadius::same(6),
+                                    CornerRadius::same(theme::RADIUS),
                                     palette.panel.gamma_multiply(0.5),
                                 );
                             } else if dragging_addition
@@ -1988,7 +1991,7 @@ fn library_grid(
                             {
                                 ui.painter().rect_stroke(
                                     cover_rect,
-                                    CornerRadius::same(6),
+                                    CornerRadius::same(theme::RADIUS),
                                     egui::Stroke::new(2.0, palette.accent),
                                     egui::StrokeKind::Inside,
                                 );
@@ -2230,7 +2233,8 @@ fn drop_row(app: &mut App, entries: &[Entry], pinned_rows: usize, slot: usize, k
 }
 
 /// The purple-to-blue Liked Songs tile.
-pub fn liked_cover(ui: &egui::Ui, rect: Rect, radius: f32) {
+pub fn liked_cover(ui: &egui::Ui, rect: Rect, _radius: f32) {
+    let radius = f32::from(theme::RADIUS);
     let texture_id = egui::Id::unique("liked-cover-gradient");
     let texture = ui
         .data(|data| data.get_temp::<egui::TextureHandle>(texture_id))

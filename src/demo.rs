@@ -7610,7 +7610,7 @@ mod tests {
         app.backend.shutdown();
     }
 
-    /// Hovering the player bar's play button with a custom dark theme fills
+    /// Hovering the player bar's play button with a custom dark theme draws
     /// it in the theme's text colour, never a hard-coded white (#1426).
     #[cfg(feature = "demo")]
     #[test]
@@ -7643,7 +7643,8 @@ mod tests {
             fn discs(shape: &egui::epaint::Shape, found: &mut Vec<egui::Color32>) {
                 match shape {
                     egui::epaint::Shape::Circle(circle) if circle.radius > 17.0 => {
-                        found.push(circle.fill);
+                        // The fork draws it as an outline on paper.
+                        found.push(circle.stroke.color);
                     }
                     egui::epaint::Shape::Vec(shapes) => {
                         shapes.iter().for_each(|shape| discs(shape, found));

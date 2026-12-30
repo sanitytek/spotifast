@@ -75,8 +75,7 @@ fn eq_preset_controls(app: &mut App, ui: &mut egui::Ui, current: Option<&str>) {
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = Vec2::splat(8.0);
         let field = Frame::new()
-            .fill(palette.surface)
-            .corner_radius(CornerRadius::same(6))
+            .corner_radius(CornerRadius::same(theme::RADIUS))
             .inner_margin(Margin::symmetric(10, 6))
             .show(ui, |ui| {
                 widgets::text_edit(
@@ -208,7 +207,7 @@ fn slider_value_style(style: &mut egui::Style, palette: &Palette) {
     style.visuals.widgets.inactive.bg_fill = palette.surface;
     style.visuals.widgets.hovered.bg_fill = palette.surface_hover;
     style.visuals.widgets.active.bg_fill = palette.surface_active;
-    let pill = CornerRadius::same(14);
+    let pill = CornerRadius::same(theme::RADIUS);
     for widget in [
         &mut style.visuals.widgets.inactive,
         &mut style.visuals.widgets.hovered,
@@ -351,8 +350,8 @@ fn skin_part(
     ui.horizontal(|ui| {
         let (bar, _) = ui.allocate_exact_size(vec2(4.0, 22.0), egui::Sense::hover());
         ui.painter()
-            .rect_filled(bar, CornerRadius::same(2), palette.accent);
-        theme::text(ui, title, theme::bold(18.0), palette.text);
+            .rect_filled(bar, CornerRadius::ZERO, palette.accent);
+        theme::text(ui, title, theme::bold(18.0), palette.accent);
     });
     ui.add_space(6.0);
     add_contents(ui);
@@ -366,16 +365,22 @@ fn section(
     add_contents: impl FnOnce(&mut egui::Ui),
 ) {
     ui.add_space(10.0);
-    theme::text(ui, title, theme::bold(18.0), palette.text);
+    ui.horizontal(|ui| {
+        let (mark, _) = ui.allocate_exact_size(Vec2::splat(14.0), egui::Sense::hover());
+        crate::wire::diamond(
+            ui.painter(),
+            mark.center(),
+            5.0,
+            palette.panel,
+            palette.accent,
+        );
+        theme::text(ui, title, theme::bold(18.0), palette.accent);
+    });
     ui.add_space(8.0);
     Frame::new()
-        .fill(
-            palette
-                .surface
-                .gamma_multiply(if palette.dark { 0.7 } else { 1.0 }),
-        )
+        .fill(palette.panel)
         .stroke(Stroke::new(1.0, palette.outline))
-        .corner_radius(CornerRadius::same(theme::RADIUS + 2))
+        .corner_radius(CornerRadius::same(theme::RADIUS))
         // Every row leaves 10 points below itself for the next one, so the
         // bottom margin is that much less than the top one (#1037).
         .inner_margin(Margin {
@@ -471,7 +476,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
         ui,
         gettext(locale, "Settings"),
         theme::bold(28.0),
-        palette.text,
+        palette.accent,
     );
     ui.add_space(4.0);
     #[cfg(feature = "demo")]
@@ -646,8 +651,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 .unwrap_or_else(|| app.settings.web_client_id.clone().unwrap_or_default());
             filtered_row(ui, &palette, &needle, &account, &account_rows[0], |ui| {
                 let response = Frame::new()
-                    .fill(palette.surface)
-                    .corner_radius(CornerRadius::same(6))
+                    .corner_radius(CornerRadius::same(theme::RADIUS))
                     .inner_margin(Margin::symmetric(10, 6))
                     .show(ui, |ui| {
                         widgets::text_edit(
@@ -879,8 +883,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
             });
             filtered_row(ui, &palette, &needle, &playback, &playback_rows[1], |ui| {
                 let response = Frame::new()
-                    .fill(palette.surface)
-                    .corner_radius(CornerRadius::same(6))
+                    .corner_radius(CornerRadius::same(theme::RADIUS))
                     .inner_margin(Margin::symmetric(10, 6))
                     .show(ui, |ui| {
                         widgets::text_edit(
@@ -2869,7 +2872,7 @@ fn eq_slider(ui: &mut egui::Ui, palette: &Palette, label: &str, value: &mut f32,
                 Stroke::new(1.0, palette.dim),
             );
             let handle = pos2(track.center().x, y_of(*value));
-            painter.circle_filled(handle, 7.0, palette.text);
+            crate::wire::diamond(painter, handle, 8.0, palette.panel, palette.accent);
             if response.hovered() || response.dragged() {
                 painter.text(
                     pos2(track.center().x, rect.top() + 2.0),
@@ -3254,7 +3257,7 @@ mod tests {
             super::slider_value_style(&mut style, &palette);
             assert_eq!(
                 style.visuals.widgets.inactive.corner_radius,
-                egui::CornerRadius::same(14)
+                egui::CornerRadius::same(crate::theme::RADIUS)
             );
         });
         output.textures_delta.clear();

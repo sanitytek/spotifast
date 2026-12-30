@@ -24,7 +24,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 ui,
                 gettext(app.locale, "You're offline"),
                 theme::bold(28.0),
-                palette.text,
+                palette.accent,
             );
             ui.add_space(8.0);
             theme::text(
@@ -41,7 +41,7 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
     }
     ui.add_space(6.0);
     let greeting = crate::util::greeting(app.locale);
-    theme::text(ui, greeting.as_ref(), theme::bold(30.0), palette.text);
+    theme::text(ui, greeting.as_ref(), theme::bold(30.0), palette.accent);
     ui.add_space(12.0);
     quick_access(app, ui);
     ui.add_space(16.0);
@@ -226,9 +226,15 @@ fn quick_access(app: &mut App, ui: &mut egui::Ui) {
                     let fill = if hovered {
                         palette.surface_hover
                     } else {
-                        palette.surface
+                        palette.panel
                     };
-                    ui.painter().rect_filled(rect, CornerRadius::same(6), fill);
+                    ui.painter().rect(
+                        rect,
+                        CornerRadius::same(theme::RADIUS),
+                        fill,
+                        egui::Stroke::new(1.0, palette.outline),
+                        egui::StrokeKind::Inside,
+                    );
                     let cover = Rect::from_min_size(rect.min, Vec2::splat(TILE_HEIGHT));
                     if *liked {
                         super::sidebar::liked_cover(ui, cover, 6.0);
@@ -856,7 +862,7 @@ fn track_list(
         Loadable::Loaded(tracks) => tracks,
         Loadable::Loading | Loadable::NotLoaded => {
             if let Some(page) = title_page {
-                if theme::link(ui, title, theme::bold(17.0), palette.text).clicked() {
+                if theme::link(ui, title, theme::bold(17.0), palette.accent).clicked() {
                     app.actions.push(Action::Open(page));
                 }
             } else {
@@ -877,7 +883,7 @@ fn track_list(
         return;
     }
     if let Some(page) = title_page {
-        if theme::link(ui, title, theme::bold(17.0), palette.text).clicked() {
+        if theme::link(ui, title, theme::bold(17.0), palette.accent).clicked() {
             app.actions.push(Action::Open(page));
         }
     } else {
@@ -932,7 +938,7 @@ fn top_tracks(app: &mut App, ui: &mut egui::Ui) {
     let more = gettext(app.locale, "Show more top songs");
     let tracks = app.home.top_tracks.clone();
 
-    if theme::link(ui, &*title, theme::bold(17.0), palette.text).clicked() {
+    if theme::link(ui, &*title, theme::bold(17.0), palette.accent).clicked() {
         app.actions.push(Action::Open(Page::TopSongs));
     }
     ui.add_space(4.0);

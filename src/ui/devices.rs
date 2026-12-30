@@ -118,8 +118,11 @@ fn enable_playback_row(app: &mut App, ui: &mut egui::Ui) {
     );
     let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 52.0), Sense::click());
     if response.hovered() && !authorizing {
-        ui.painter()
-            .rect_filled(rect, egui::CornerRadius::same(6), palette.surface_hover);
+        ui.painter().rect_filled(
+            rect,
+            egui::CornerRadius::same(theme::RADIUS),
+            palette.surface_hover,
+        );
     }
     let icon_rect =
         Rect::from_center_size(pos2(rect.left() + 24.0, rect.center().y), Vec2::splat(22.0));
@@ -179,8 +182,11 @@ fn receiver_row(app: &mut App, ui: &mut egui::Ui, receiver: &crate::zeroconf::Re
     let activating = app.activating_receiver.as_deref() == Some(receiver.name.as_str());
     let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 52.0), Sense::click());
     if response.hovered() && !activating {
-        ui.painter()
-            .rect_filled(rect, egui::CornerRadius::same(6), palette.surface_hover);
+        ui.painter().rect_filled(
+            rect,
+            egui::CornerRadius::same(theme::RADIUS),
+            palette.surface_hover,
+        );
     }
     let icon_rect =
         Rect::from_center_size(pos2(rect.left() + 24.0, rect.center().y), Vec2::splat(22.0));
@@ -263,8 +269,11 @@ fn output_picker(app: &mut App, ui: &mut egui::Ui) {
     let (rect, response) = ui.allocate_exact_size(vec2(ui.available_width(), 44.0), Sense::click());
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label.as_ref()));
     if response.hovered() {
-        ui.painter()
-            .rect_filled(rect, CornerRadius::same(6), palette.surface_hover);
+        ui.painter().rect_filled(
+            rect,
+            CornerRadius::same(theme::RADIUS),
+            palette.surface_hover,
+        );
     }
     Icon::Volume2.image(palette.secondary, 18.0).paint_at(
         ui,
@@ -399,7 +408,7 @@ pub fn popup(app: &mut App, ctx: &egui::Context) {
                         ui,
                         gettext(locale, "Connect to a device").as_ref(),
                         theme::bold(16.0),
-                        palette.text,
+                        palette.accent,
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         if app.devices_loading {
@@ -552,7 +561,7 @@ pub fn popup(app: &mut App, ctx: &egui::Context) {
                                 if response.hovered() {
                                     ui.painter().rect_filled(
                                         rect,
-                                        CornerRadius::same(6),
+                                        CornerRadius::same(theme::RADIUS),
                                         palette.surface_hover,
                                     );
                                 }

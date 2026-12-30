@@ -378,6 +378,7 @@ pub fn side_panel(app: &mut App, ui: &mut egui::Ui) {
                 .inner_margin(Margin::symmetric(12, 12)),
         );
     let response = panel.show(ui, |ui| {
+        super::grid::paint(app, ui);
         let window_controls = super::window_controls_reservation(
             ui.ctx(),
             app.show_queue_panel,
@@ -391,7 +392,7 @@ pub fn side_panel(app: &mut App, ui: &mut egui::Ui) {
                 ui,
                 gettext(app.locale, "Lyrics"),
                 theme::bold(18.0),
-                palette.text,
+                palette.accent,
             );
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if theme::icon_button(
@@ -1222,7 +1223,7 @@ fn fullscreen_header(app: &mut App, ui: &mut egui::Ui) {
             ui,
             gettext(app.locale, "Lyrics"),
             theme::bold(18.0),
-            palette.text,
+            palette.accent,
         );
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             if theme::icon_button(

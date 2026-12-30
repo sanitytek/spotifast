@@ -254,8 +254,11 @@ fn status_detail(status: Option<fastframe_theme::Status>, locale: Locale) -> Cow
     }
 }
 
-pub const RADIUS: u8 = 8;
-pub const RADIUS_SMALL: u8 = 4;
+/// This fork has no shadows: things lie flat on the paper.
+pub const SHADOW: Color32 = Color32::TRANSPARENT;
+
+pub const RADIUS: u8 = 0;
+pub const RADIUS_SMALL: u8 = 0;
 pub const ROW_HEIGHT: f32 = 56.0;
 pub const COMPACT_ROW_HEIGHT: f32 = 48.0;
 /// The compact track list: one line, no cover.
@@ -305,6 +308,11 @@ pub fn semibold(size: f32) -> egui::FontId {
 
 pub fn bold(size: f32) -> egui::FontId {
     fastframe_fonts::Weight::Bold.font_id(size)
+}
+
+/// `font` as the lists of songs and playlists draw it.
+pub fn list(font: egui::FontId) -> egui::FontId {
+    crate::fork::list_font(font)
 }
 
 /// How the desktop renders text, read once per process.
@@ -444,21 +452,11 @@ fn apply_to_style(style: &mut egui::Style, palette: &Palette) {
     visuals.selection.bg_fill = palette.accent.gamma_multiply(0.35);
     visuals.selection.stroke = Stroke::new(1.0, palette.accent);
     visuals.window_stroke = Stroke::new(1.0, palette.outline);
-    visuals.window_corner_radius = CornerRadius::same(RADIUS + 2);
+    visuals.window_corner_radius = CornerRadius::same(RADIUS);
     visuals.menu_corner_radius = CornerRadius::same(RADIUS);
-    visuals.window_shadow = egui::epaint::Shadow {
-        offset: [0, 6],
-        blur: 24,
-        spread: 0,
-        color: palette.shadow,
-    };
-    visuals.popup_shadow = egui::epaint::Shadow {
-        offset: [0, 4],
-        blur: 16,
-        spread: 0,
-        color: palette.shadow,
-    };
-    let corner = CornerRadius::same(RADIUS_SMALL + 2);
+    visuals.window_shadow = egui::epaint::Shadow::NONE;
+    visuals.popup_shadow = egui::epaint::Shadow::NONE;
+    let corner = CornerRadius::same(RADIUS_SMALL);
     for widget in [
         &mut visuals.widgets.inactive,
         &mut visuals.widgets.hovered,
@@ -536,6 +534,7 @@ fn install_fonts(ctx: &egui::Context) {
         .primary(fastframe_fonts::Primary::Inter)
         .companion("noto_emoji", std::sync::Arc::new(emoji))
         .definitions();
+    crate::fork::lead_fonts(&mut fonts);
     text_rendering().apply_to(&mut fonts);
     ctx.set_fonts(fonts);
 }
@@ -933,7 +932,15 @@ fn paint_circle_button(
         let grow = if hovered { 1.05 } else { 1.0 };
         let radius = diameter / 2.0 * grow;
         let fill = if hovered { fill_hover } else { fill };
-        ui.painter().circle_filled(rect.center(), radius, fill);
+        // Paper drawn in its own colour, not a filled disc.
+        let _ = icon_color;
+        let icon_color = fill;
+        ui.painter().circle(
+            rect.center(),
+            radius - crate::wire::OUTLINE / 2.0,
+            ui.visuals().panel_fill,
+            Stroke::new(crate::wire::OUTLINE, fill),
+        );
         let icon_size = diameter * 0.46;
         let offset = play_glyph_offset(icon, icon_size);
         let icon_rect =
@@ -967,8 +974,14 @@ pub fn circle_spinner(
     });
     let strength = spinner_strength(ui.ctx(), response.id.with("spinner-strength"));
     if ui.is_rect_visible(rect) {
-        ui.painter()
-            .circle_filled(rect.center(), diameter / 2.0, fill);
+        let _ = spin;
+        let spin = fill;
+        ui.painter().circle(
+            rect.center(),
+            (diameter - crate::wire::OUTLINE) / 2.0,
+            ui.visuals().panel_fill,
+            Stroke::new(crate::wire::OUTLINE, fill),
+        );
         let mut child = ui.new_child(egui::UiBuilder::new().max_rect(rect).layout(
             egui::Layout::centered_and_justified(egui::Direction::LeftToRight),
         ));
@@ -1007,7 +1020,11 @@ pub fn pill_button(ui: &mut egui::Ui, _palette: &Palette, label: &str, primary: 
         fastframe_ui::Button::new(label)
             .role(role)
             .size(fastframe_ui::Size::Medium)
-            .style(&fastframe_ui::button_styles::Pill),
+            .style(if primary {
+                &crate::wire::Word { main: true }
+            } else {
+                &crate::wire::Word { main: false }
+            }),
     )
 }
 
@@ -1094,14 +1111,7 @@ fn soft_button_inner(
         .is_some_and(|dismiss| dismiss.hovered() || dismiss.has_focus());
     if ui.is_rect_visible(rect) {
         let hovered = response.hovered() || over_dismiss;
-        let fill = if active {
-            palette.text
-        } else if hovered {
-            palette.surface_hover
-        } else {
-            palette.surface
-        };
-        ui.painter().rect_filled(rect, rect.height() / 2.0, fill);
+        let color = if hovered { palette.accent } else { color };
         let mut x = rect.left() + padding.x;
         if let Some(icon) = icon {
             let icon = if dismiss.is_some() && hovered {
@@ -1113,7 +1123,8 @@ fn soft_button_inner(
             x += icon_width;
         }
         let pos = egui::pos2(x, rect.center().y - galley.size().y / 2.0);
-        ui.painter().galley(pos, galley, color);
+        ui.painter()
+            .galley_with_override_text_color(pos, galley, color);
     }
     focus_ring(ui, &response);
     if let Some(dismiss) = dismiss {
@@ -1311,7 +1322,7 @@ fn link_with_sense(
 }
 
 pub fn section_title(ui: &mut egui::Ui, palette: &Palette, label: &str) -> Response {
-    text(ui, label, bold(17.0), palette.text)
+    text(ui, label, bold(17.0), palette.accent)
 }
 
 pub fn subtle(ui: &mut egui::Ui, palette: &Palette, label: &str) -> Response {
@@ -1683,7 +1694,7 @@ pub(crate) mod tests {
             assert!(style.visuals.dark_mode);
             assert_eq!(
                 style.visuals.widgets.inactive.corner_radius,
-                CornerRadius::same(RADIUS_SMALL + 2)
+                CornerRadius::same(RADIUS_SMALL)
             );
             assert_eq!(
                 style.visuals.selection.stroke,

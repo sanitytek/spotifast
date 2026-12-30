@@ -101,6 +101,12 @@ pub(super) fn paint_cover_with_thumbnail(
     if !ui.is_rect_visible(rect) {
         return;
     }
+    // Covers have straight corners; people stay round.
+    let radius = if radius < rect.width() / 2.0 - 0.5 {
+        f32::from(theme::RADIUS)
+    } else {
+        radius
+    };
     let corner = CornerRadius::same(radius.min(127.0) as u8);
     let at = |url| CoverAt { url, rect, corner };
     // A copy at this size, or while it is made, the nearest copy of the
@@ -349,17 +355,8 @@ fn paint_cover_texture(
 
 /// A soft drop shadow under a cover or card.
 pub fn paint_shadow(ui: &Ui, palette: &Palette, rect: Rect, radius: f32) {
-    if !palette.dark {
-        return;
-    }
-    let shadow = egui::epaint::Shadow {
-        offset: [0, 10],
-        blur: 28,
-        spread: 0,
-        color: Color32::from_black_alpha(120),
-    };
-    ui.painter()
-        .add(shadow.as_shape(rect, CornerRadius::same(radius as u8)));
+    // This fork has no shadows: things lie flat on the paper.
+    let _ = (ui, palette, rect, radius);
 }
 
 /// Fills `rect` with a vertical gradient from `top` to `bottom`.
@@ -712,8 +709,11 @@ fn menu_item_response(
     );
     if ui.is_rect_visible(rect) {
         if (response.hovered() || highlighted) && enabled {
-            ui.painter()
-                .rect_filled(rect, CornerRadius::same(6), palette.surface_hover);
+            ui.painter().rect_filled(
+                rect,
+                CornerRadius::same(theme::RADIUS),
+                palette.surface_hover,
+            );
         }
         let color = if enabled { palette.text } else { palette.dim };
         let mut x = rect.left() + 10.0;
@@ -780,7 +780,7 @@ pub fn menu_frame(palette: &Palette) -> egui::Frame {
             offset: [0, 6],
             blur: 20,
             spread: 0,
-            color: palette.shadow,
+            color: theme::SHADOW,
         })
 }
 
@@ -1226,8 +1226,11 @@ fn picker_row(
     let (rect, response) = ui.allocate_exact_size(vec2(width, 36.0), Sense::click());
     if ui.is_rect_visible(rect) {
         if response.hovered() || highlighted {
-            ui.painter()
-                .rect_filled(rect, CornerRadius::same(6), palette.surface_hover);
+            ui.painter().rect_filled(
+                rect,
+                CornerRadius::same(theme::RADIUS),
+                palette.surface_hover,
+            );
         }
         let cover_rect =
             Rect::from_center_size(pos2(rect.left() + 20.0, rect.center().y), Vec2::splat(28.0));
@@ -2271,14 +2274,17 @@ pub(crate) fn paint_row_fill(
         // color so selecting a song does not mark it as playing.
         ui.painter().rect_filled(
             rect,
-            CornerRadius::same(6),
+            CornerRadius::same(theme::RADIUS),
             palette
                 .secondary
                 .gamma_multiply(if hovered { 0.30 } else { 0.20 }),
         );
     } else if hovered && hover {
-        ui.painter()
-            .rect_filled(rect, CornerRadius::same(6), row_hover_fill(palette));
+        ui.painter().rect_filled(
+            rect,
+            CornerRadius::same(theme::RADIUS),
+            row_hover_fill(palette),
+        );
     }
 }
 
@@ -2391,7 +2397,7 @@ pub(crate) fn number_cell(
             cell.center(),
             egui::Align2::CENTER_CENTER,
             label,
-            theme::regular(14.0),
+            theme::list(theme::regular(14.0)),
             color,
         );
     }
@@ -2436,7 +2442,7 @@ pub(crate) fn cover_cell(
         let scrim = |alpha: u8| {
             painter.rect_filled(
                 cover_rect,
-                CornerRadius::same(4),
+                CornerRadius::same(theme::RADIUS),
                 Color32::from_black_alpha(alpha),
             );
         };
@@ -2464,12 +2470,12 @@ pub(crate) fn cover_cell(
 fn inline_added(line: &mut Line<'_>, palette: &Palette, locale: Locale, added: &str) {
     line.text(
         "•",
-        theme::regular(12.0),
+        theme::list(theme::regular(12.0)),
         palette.secondary.gamma_multiply(0.6),
     );
     let now = jiff::Timestamp::now();
     let label = util::format_relative_date(locale, added, now);
-    line.text(&label, theme::regular(12.0), palette.secondary);
+    line.text(&label, theme::list(theme::regular(12.0)), palette.secondary);
     if let Some(wait) = util::relative_date_refresh_after(added, now) {
         line.ui().ctx().request_repaint_after(wait);
     }
@@ -2510,7 +2516,11 @@ pub(crate) fn title_cell(
     ui.set_clip_rect(title_rect.intersect(clip));
     if row.thin {
         let mut line = Line::new(ui, id, title_rect, 6.0);
-        line.text(row.item.name(), theme::medium(14.0), title_color);
+        line.text(
+            row.item.name(),
+            theme::list(theme::medium(14.0)),
+            title_color,
+        );
         match row.item {
             PlayableItem::Track(track) => {
                 if track.explicit {
@@ -2518,14 +2528,14 @@ pub(crate) fn title_cell(
                 }
                 line.text(
                     "•",
-                    theme::regular(12.0),
+                    theme::list(theme::regular(12.0)),
                     palette.secondary.gamma_multiply(0.6),
                 );
                 artist_links(
                     &mut line,
                     app,
                     &track.artists,
-                    theme::regular(13.0),
+                    theme::list(theme::regular(13.0)),
                     subtitle_color,
                 );
                 if let Some(added) = added {
@@ -2541,11 +2551,12 @@ pub(crate) fn title_cell(
                 if !subtitle.is_empty() {
                     line.text(
                         "•",
-                        theme::regular(12.0),
+                        theme::list(theme::regular(12.0)),
                         palette.secondary.gamma_multiply(0.6),
                     );
                     let show_id = episode.show.as_ref().map(|show| show.id.clone());
-                    let response = line.link(&subtitle, theme::regular(13.0), subtitle_color);
+                    let response =
+                        line.link(&subtitle, theme::list(theme::regular(13.0)), subtitle_color);
                     if response.clicked()
                         && let Some(id) = show_id
                     {
@@ -2578,7 +2589,11 @@ pub(crate) fn title_cell(
         let top = title_rect.top() + vertical_pad.round_ui();
         let mut line = Line::new(ui, id.with(0), line_rect(top), 6.0);
         line.set_max_width(width);
-        line.text(row.item.name(), theme::medium(14.5), title_color);
+        line.text(
+            row.item.name(),
+            theme::list(theme::medium(14.5)),
+            title_color,
+        );
         let top = line.bottom() + 1.0;
         let mut line = Line::new(ui, id.with(1), line_rect(top), 6.0);
         line.set_max_width(width);
@@ -2591,7 +2606,7 @@ pub(crate) fn title_cell(
                     &mut line,
                     app,
                     &track.artists,
-                    theme::regular(12.5),
+                    theme::list(theme::regular(12.5)),
                     subtitle_color,
                 );
                 if let Some(added) = added {
@@ -2605,7 +2620,8 @@ pub(crate) fn title_cell(
                     .map(|show| show.name.clone())
                     .unwrap_or_default();
                 let show_id = episode.show.as_ref().map(|show| show.id.clone());
-                let response = line.link(&subtitle, theme::regular(12.5), subtitle_color);
+                let response =
+                    line.link(&subtitle, theme::list(theme::regular(12.5)), subtitle_color);
                 if response.clicked()
                     && let Some(id) = show_id
                 {
@@ -2669,7 +2685,11 @@ fn album_link(
     } else {
         palette.secondary
     };
-    let response = ui.draggable_link(&album.name, theme::regular(13.0), subtitle_color);
+    let response = ui.draggable_link(
+        &album.name,
+        theme::list(theme::regular(13.0)),
+        subtitle_color,
+    );
     if response.clicked() && !album.id.is_empty() {
         app.actions
             .push(Action::Open(Page::Album(album.id.clone())));
@@ -2702,7 +2722,7 @@ pub(crate) fn added_by_cell(ui: &Ui, app: &App, palette: &Palette, row: &TrackRo
             right,
             cell.center().y,
             adder,
-            theme::regular(13.0),
+            theme::list(theme::regular(13.0)),
             palette.secondary,
         );
     }
@@ -2722,7 +2742,7 @@ pub(crate) fn added_cell(ui: &Ui, app: &App, row: &TrackRow<'_>, cell: Rect) {
             pos2(cell.left(), cell.center().y),
             egui::Align2::LEFT_CENTER,
             &label,
-            theme::regular(13.0),
+            theme::list(theme::regular(13.0)),
             app.palette.secondary,
         );
         // Relative labels cross a boundary while the table is idle, so
@@ -2740,7 +2760,7 @@ pub(crate) fn plays_cell(ui: &Ui, app: &App, row: &TrackRow<'_>, cell: Rect) {
             pos2(cell.left(), cell.center().y),
             egui::Align2::LEFT_CENTER,
             util::format_count(*plays),
-            theme::regular(13.0),
+            theme::list(theme::regular(13.0)),
             app.palette.secondary,
         );
     }
@@ -2851,7 +2871,7 @@ pub(crate) fn duration_cell(ui: &Ui, palette: &Palette, row: &TrackRow<'_>, cell
         pos2(cell.right() - 6.0, cell.center().y),
         egui::Align2::RIGHT_CENTER,
         util::format_duration_ms(row.item.duration_ms()),
-        theme::regular(13.0),
+        theme::list(theme::regular(13.0)),
         palette.secondary,
     );
 }
@@ -3116,7 +3136,7 @@ pub fn drag_ghost(ctx: &egui::Context, palette: &Palette, locale: Locale) {
                     offset: [0, 4],
                     blur: 16,
                     spread: 0,
-                    color: palette.shadow,
+                    color: theme::SHADOW,
                 })
                 .show(ui, |ui| {
                     ui.horizontal(|ui| {
@@ -3215,8 +3235,8 @@ pub fn card_row_height(ui: &mut Ui) -> f32 {
     const SUBTITLE_GAP: f32 = 2.0;
     const BOTTOM_PAD: f32 = 8.0;
     let image_size = CARD_ART;
-    let title_font = theme::semibold(14.0);
-    let subtitle_font = theme::regular(12.5);
+    let title_font = theme::list(theme::semibold(14.0));
+    let subtitle_font = theme::list(theme::regular(12.5));
     let (title_row, subtitle_row) = ui.fonts_mut(|fonts| {
         (
             fonts.row_height(&title_font),
@@ -3247,8 +3267,8 @@ pub fn card(
     const BOTTOM_PAD: f32 = 8.0;
     let image_size = CARD_ART;
     let text_width = image_size;
-    let title_font = theme::semibold(14.0);
-    let subtitle_font = theme::regular(12.5);
+    let title_font = theme::list(theme::semibold(14.0));
+    let subtitle_font = theme::list(theme::regular(12.5));
     // Every card reserves the title row and two subtitle rows, whatever its
     // own subtitle needs: a two-line subtitle then sits inside the hover
     // background, and a shelf that mixes one- and two-line subtitles keeps
@@ -3389,7 +3409,7 @@ pub fn linked_shelf(
     add_contents: impl FnOnce(&mut Ui),
 ) -> bool {
     ui.add_space(8.0);
-    let clicked = theme::link(ui, title, theme::bold(17.0), palette.text).clicked();
+    let clicked = theme::link(ui, title, theme::bold(17.0), palette.accent).clicked();
     shelf_cards(ui, palette, locale, id, add_contents);
     clicked
 }
@@ -3482,22 +3502,14 @@ fn shelf_cards(
                 continue;
             }
             let rect = Rect::from_center_size(pos2(x, y), Vec2::splat(SHELF_ARROW));
-            let shadow = egui::epaint::Shadow {
-                offset: [0, 2],
-                blur: 8,
-                spread: 0,
-                color: palette.shadow,
-            };
-            let round = CornerRadius::same((SHELF_ARROW / 2.0) as u8);
-            ui.painter().add(shadow.as_shape(rect, round));
             let clicked = theme::circle_button_in_cell(
                 ui,
                 shelf_id.with(("arrow", index)),
                 rect,
                 icon,
                 SHELF_ARROW,
-                palette.overlay,
-                palette.surface_active,
+                palette.text,
+                palette.accent,
                 palette.text,
                 &label,
             )
@@ -3556,7 +3568,7 @@ pub fn skeleton_rows(ui: &mut Ui, palette: &Palette, locale: Locale, count: usiz
             pos2(rect.left() + 12.0, top + (theme::ROW_HEIGHT - 40.0) / 2.0),
             Vec2::splat(40.0),
         );
-        painter.rect_filled(cover, CornerRadius::same(4), fill);
+        painter.rect_filled(cover, CornerRadius::same(theme::RADIUS), fill);
         let room = (rect.right() - cover.right() - 32.0).clamp(0.0, 420.0);
         for (line, (y, height)) in [(top + 18.0, 10.0), (top + 34.0, 8.0)]
             .into_iter()
@@ -3566,7 +3578,7 @@ pub fn skeleton_rows(ui: &mut Ui, palette: &Palette, locale: Locale, count: usiz
                 pos2(cover.right() + 14.0, y),
                 vec2(room * skeleton_share(index, line), height),
             );
-            painter.rect_filled(bar, CornerRadius::same(4), fill);
+            painter.rect_filled(bar, CornerRadius::same(theme::RADIUS), fill);
         }
     }
 }
@@ -3629,12 +3641,12 @@ fn skeleton_cards_sized(
             pos2(art.left(), art.bottom() + 12.0),
             vec2(CARD_ART * skeleton_share(index, 0), 12.0),
         );
-        painter.rect_filled(title, CornerRadius::same(4), fill);
+        painter.rect_filled(title, CornerRadius::same(theme::RADIUS), fill);
         let subtitle = Rect::from_min_size(
             pos2(art.left(), title.bottom() + 8.0),
             vec2(CARD_ART * skeleton_share(index, 1), 9.0),
         );
-        painter.rect_filled(subtitle, CornerRadius::same(4), fill);
+        painter.rect_filled(subtitle, CornerRadius::same(theme::RADIUS), fill);
     }
 }
 
@@ -3829,16 +3841,22 @@ pub fn thin_slider_at(
         } else {
             Color32::from_black_alpha(40)
         };
-        ui.painter().rect_filled(bar, 2.0, track_color);
+        ui.painter().rect_filled(bar, 0.0, track_color);
         let filled = Rect::from_min_max(
             bar.min,
             pos2(bar.left() + bar.width() * shown.clamp(0.0, 1.0), bar.max.y),
         );
         let fill = if active { palette.accent } else { palette.text };
-        ui.painter().rect_filled(filled, 2.0, fill);
+        ui.painter().rect_filled(filled, 0.0, fill);
         if active {
-            ui.painter()
-                .circle_filled(pos2(filled.right(), bar.center().y), 6.0, palette.text);
+            let handle = pos2(filled.right(), bar.center().y);
+            crate::wire::diamond(
+                ui.painter(),
+                handle,
+                7.0,
+                ui.visuals().panel_fill,
+                palette.accent,
+            );
         }
     }
     event
@@ -3928,8 +3946,16 @@ pub fn chip_row(
     }
 }
 
-/// A text input with the native clipboard actions and a selection-aware menu.
+/// A text input with the native clipboard actions and a selection-aware
+/// menu, standing on a line.
 pub fn text_edit(ui: &mut Ui, locale: Locale, edit: egui::TextEdit<'_>) -> egui::Response {
+    let response = bare_text_edit(ui, locale, edit);
+    crate::wire::field_line(ui, response.rect.expand(4.0), response.has_focus());
+    response
+}
+
+/// A [`text_edit`] without the line.
+fn bare_text_edit(ui: &mut Ui, locale: Locale, edit: egui::TextEdit<'_>) -> egui::Response {
     // Since 0.37 egui makes a text field at least a widget (`interact_size`)
     // tall. Spotifast's fields take their height from their text and the
     // frame drawn around them, as before.
@@ -4020,20 +4046,7 @@ pub fn search_field(
     let height = 34.0;
     let (rect, _) = ui.allocate_exact_size(vec2(width, height), Sense::hover());
     let has_focus = ui.memory(|memory| memory.has_focus(id));
-    let fill = if has_focus {
-        palette.surface_hover
-    } else {
-        palette.surface
-    };
-    ui.painter().rect_filled(rect, height / 2.0, fill);
-    if has_focus {
-        ui.painter().rect_stroke(
-            rect,
-            height / 2.0,
-            Stroke::new(1.5, palette.text.gamma_multiply(0.6)),
-            egui::StrokeKind::Inside,
-        );
-    }
+    crate::wire::field_line(ui, rect.shrink2(vec2(6.0, 2.0)), has_focus);
     let icon_rect =
         Rect::from_center_size(pos2(rect.left() + 18.0, rect.center().y), Vec2::splat(16.0));
     Icon::Search
@@ -4062,7 +4075,7 @@ pub fn search_field(
         crate::bidi::reorder(&mut galley);
         galley
     };
-    let response = text_edit(
+    let response = bare_text_edit(
         &mut child,
         locale,
         egui::TextEdit::singleline(text)
@@ -4110,8 +4123,7 @@ pub fn search_field(
 
 /// A toggle drawn as a switch: fastframe-ui's, in the look's switch style.
 pub fn switch(ui: &mut Ui, _palette: &Palette, label: &str, on: &mut bool) -> egui::Response {
-    let response =
-        ui.add(fastframe_ui::Toggle::without_label(on).style(&fastframe_ui::toggle_styles::Switch));
+    let response = ui.add(fastframe_ui::Toggle::without_label(on).style(&crate::wire::BoxSwitch));
     let checked = *on;
     response.widget_info(|| {
         egui::WidgetInfo::selected(egui::Role::Switch, ui.is_enabled(), checked, label)
@@ -4218,8 +4230,7 @@ pub fn labeled_field(
             theme::text(ui, label, theme::medium(13.0), palette.text);
             ui.add_space(6.0);
             Frame::new()
-                .fill(palette.surface)
-                .corner_radius(CornerRadius::same(8))
+                .corner_radius(CornerRadius::same(theme::RADIUS))
                 .inner_margin(Margin::symmetric(12, 10))
                 .show(ui, |ui| {
                     text_edit(
@@ -4417,7 +4428,7 @@ pub fn copyable_text(
     let body = |ui: &mut egui::Ui, room: Option<f32>| {
         Frame::new()
             .fill(palette.surface)
-            .corner_radius(CornerRadius::same(6))
+            .corner_radius(CornerRadius::same(theme::RADIUS))
             .inner_margin(Margin::symmetric(10, 6))
             .show(ui, |ui| {
                 let label = egui::Label::new(
@@ -5318,7 +5329,7 @@ mod tests {
                         {
                             shape.stroke == Stroke::NONE
                                 && (shape.rect != rect
-                                    || shape.corner_radius == CornerRadius::same(6))
+                                    || shape.corner_radius == CornerRadius::same(theme::RADIUS))
                         }
                         _ => true,
                     }),

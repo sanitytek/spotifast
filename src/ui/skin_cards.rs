@@ -19,7 +19,7 @@ const PADDING: f32 = 8.0;
 const PICTURE_SHARE: f32 = 0.5;
 const LABEL_HEIGHT: f32 = 26.0;
 const LABEL_SIZE: f32 = 13.0;
-const ROUNDING: u8 = 8;
+const ROUNDING: u8 = 0;
 const RING: f32 = 2.0;
 
 /// One card: what its picture is filed under, and the name it shows.
@@ -75,7 +75,7 @@ fn fitted(room: Rect, size: [usize; 2]) -> Rect {
 fn paint_label(ui: &Ui, palette: &Palette, rect: Rect, label: &str, selected: bool) {
     let font = theme::medium(LABEL_SIZE);
     let color = if selected {
-        palette.window
+        palette.accent
     } else {
         palette.text
     };
@@ -90,8 +90,11 @@ fn paint_label(ui: &Ui, palette: &Palette, rect: Rect, label: &str, selected: bo
         Some('…'),
     );
     if selected {
-        let pill = rect.height() / 2.0;
-        ui.painter().rect_filled(rect, pill, palette.text);
+        ui.painter().hline(
+            room.x_range(),
+            rect.bottom() - 2.0,
+            egui::Stroke::new(2.0, palette.accent),
+        );
     }
     let top = rect.center().y - galley.size().y / 2.0;
     let line = Rect::from_min_max(pos2(room.left(), top), pos2(room.right(), rect.bottom()));

@@ -22,7 +22,7 @@ pub fn page(app: &mut App, ui: &mut egui::Ui) {
             ui,
             gettext(app.locale, "Queue"),
             theme::bold(28.0),
-            palette.text,
+            palette.accent,
         );
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             if save_button(ui, &palette, offer_save, app.locale) {
@@ -54,6 +54,7 @@ pub fn side_panel(app: &mut App, ui: &mut egui::Ui) {
                 .inner_margin(Margin::symmetric(12, 12)),
         );
     let response = panel.show(ui, |ui| {
+        super::grid::paint(app, ui);
         let window_controls = super::window_controls_reservation(
             ui.ctx(),
             app.show_queue_panel,
@@ -390,17 +391,29 @@ fn contents(app: &mut App, ui: &mut egui::Ui, compact: bool) {
             theme::text(
                 ui,
                 gettext(app.locale, "Playing from"),
-                theme::regular(13.0),
+                theme::list(theme::regular(13.0)),
                 palette.secondary,
             );
             match from.page {
                 Some(page) => {
-                    if theme::link(ui, from.name, theme::semibold(13.0), palette.text).clicked() {
+                    if theme::link(
+                        ui,
+                        from.name,
+                        theme::list(theme::semibold(13.0)),
+                        palette.text,
+                    )
+                    .clicked()
+                    {
                         app.actions.push(Action::Open(page));
                     }
                 }
                 None => {
-                    theme::text(ui, from.name, theme::semibold(13.0), palette.text);
+                    theme::text(
+                        ui,
+                        from.name,
+                        theme::list(theme::semibold(13.0)),
+                        palette.text,
+                    );
                 }
             }
         });

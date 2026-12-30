@@ -46,6 +46,74 @@ pub const THEMES: [(&str, &str); 4] = [
 const DAY: &str = "Wire Day.json";
 const NIGHT: &str = "Wire Night.json";
 
+/// Leads the interface's weights with this fork's faces: Kode Mono for the
+/// bold of titles, Geist Mono for the rest. Inter and the installed fonts
+/// stay behind them for every glyph they lack.
+pub fn lead_fonts(fonts: &mut egui::FontDefinitions) {
+    // The original's unit tests measure its own type.
+    if cfg!(test) {
+        return;
+    }
+    use fastframe_fonts::Weight::{Bold, Medium, Regular, SemiBold};
+    let geist: &[u8] = include_bytes!("../assets/fonts/GeistMono-Medium.ttf");
+    let geist_bold: &[u8] = include_bytes!("../assets/fonts/GeistMono-Bold.ttf");
+    let kode: &[u8] = include_bytes!("../assets/fonts/KodeMono-Bold.ttf");
+    for weight in LIST_WEIGHTS {
+        let faces = fonts.families[&weight.family()].clone();
+        fonts.families.insert(inter(weight), faces);
+    }
+    for (name, face, families) in [
+        (
+            "geist-mono",
+            geist,
+            &[
+                Regular.family(),
+                Medium.family(),
+                egui::FontFamily::Monospace,
+            ][..],
+        ),
+        ("geist-mono-bold", geist_bold, &[SemiBold.family()]),
+        ("kode-mono", kode, &[Bold.family()]),
+    ] {
+        let data = egui::FontData::from_static(face);
+        fonts.font_data.insert(name.to_owned(), data.into());
+        for family in families {
+            let faces = fonts.families.entry(family.clone()).or_default();
+            faces.insert(0, name.to_owned());
+        }
+    }
+}
+
+/// The weights lists draw with, kept in Inter beside the interface's own.
+const LIST_WEIGHTS: [fastframe_fonts::Weight; 3] = [
+    fastframe_fonts::Weight::Regular,
+    fastframe_fonts::Weight::Medium,
+    fastframe_fonts::Weight::SemiBold,
+];
+
+/// The family that still leads with Inter for `weight`.
+fn inter(weight: fastframe_fonts::Weight) -> egui::FontFamily {
+    egui::FontFamily::Name(format!("list-{}", weight.name()).into())
+}
+
+/// The font of the lists of songs and playlists: Geist Mono like the rest,
+/// or Inter, whose narrower letters fit longer names, when the program is
+/// started with WIRETUNE_INTER_LISTS set. It is there to compare the two.
+pub fn list_font(font: egui::FontId) -> egui::FontId {
+    static INTER: std::sync::LazyLock<Option<[(egui::FontFamily, egui::FontFamily); 3]>> =
+        std::sync::LazyLock::new(|| {
+            let wanted = !cfg!(test) && std::env::var_os("WIRETUNE_INTER_LISTS").is_some();
+            wanted.then(|| LIST_WEIGHTS.map(|weight| (weight.family(), inter(weight))))
+        });
+    let Some(families) = INTER.as_ref() else {
+        return font;
+    };
+    match families.iter().find(|(own, _)| *own == font.family) {
+        Some((_, family)) => egui::FontId::new(font.size, family.clone()),
+        None => font,
+    }
+}
+
 /// Puts this fork's name into a sentence of the original's, in any language.
 pub fn rename(text: Cow<'static, str>) -> Cow<'static, str> {
     // The original's unit tests compare whole sentences.

@@ -144,6 +144,9 @@ pub(super) fn hero(app: &mut App, ui: &mut egui::Ui, hero: Hero<'_>) {
         }
         let radius = if hero.round { cover_size / 2.0 } else { 6.0 };
         widgets::paint_shadow(ui, &palette, rect, radius);
+        if !hero.round {
+            crate::wire::corners(ui.painter(), rect, palette.accent);
+        }
         if hero.liked {
             super::sidebar::liked_cover(ui, rect, radius);
         } else {
@@ -183,10 +186,10 @@ pub(super) fn hero(app: &mut App, ui: &mut egui::Ui, hero: Hero<'_>) {
             }
             if let Some(uri) = hero.album_uri {
                 let response =
-                    theme::draggable_text(ui, hero.title, theme::bold(size), palette.text);
+                    theme::draggable_text(ui, hero.title, theme::bold(size), palette.accent);
                 widgets::set_album_drag(ui.ctx(), &response, uri, hero.title, hero.images.image);
             } else {
-                theme::text(ui, hero.title, theme::bold(size), palette.text);
+                theme::text(ui, hero.title, theme::bold(size), palette.accent);
             }
             if let Some(description) = &hero.description
                 && !description.is_empty()
@@ -1066,7 +1069,7 @@ impl fastframe_ui::TableStyle for SongTableStyle {
             return;
         };
         row.painter()
-            .rect_filled(row.row_rect, egui::CornerRadius::same(6), fill);
+            .rect_filled(row.row_rect, egui::CornerRadius::same(theme::RADIUS), fill);
     }
 
     fn paint_header(&self, header: &fastframe_ui::TableHeaderConfiguration<'_>) {
@@ -3057,7 +3060,7 @@ pub fn top_songs(app: &mut App, ui: &mut egui::Ui) {
         ui,
         gettext(app.locale, "Your top songs"),
         theme::bold(30.0),
-        palette.text,
+        palette.accent,
     );
     ui.add_space(4.0);
     theme::text(

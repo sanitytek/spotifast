@@ -7,6 +7,7 @@ pub mod collection;
 pub(crate) mod devices;
 mod dialogs;
 pub(crate) mod friends;
+mod grid;
 pub mod home;
 mod keys;
 pub mod library;
@@ -369,6 +370,7 @@ fn central(app: &mut App, ui: &mut egui::Ui) {
             if !countdown && let Some((top, bottom)) = header_wash(&palette, overview, tint) {
                 widgets::paint_vertical_gradient(ui, header_rect(rect, scrolled), top, bottom);
             }
+            grid::paint(app, ui);
             ui.spacing_mut().item_spacing = vec2(8.0, 6.0);
             // egui fades a scrolled page's edge into the panel's plain
             // colour, which shows as a pale band over a cover's tint; the
@@ -815,7 +817,7 @@ fn toasts(app: &mut App, ctx: &egui::Context, bottom_offset: f32) {
                         offset: [0, 4],
                         blur: 16,
                         spread: 0,
-                        color: palette.shadow,
+                        color: theme::SHADOW,
                     })
                     .show(ui, |ui| {
                         ui.horizontal(|ui| {

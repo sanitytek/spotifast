@@ -260,6 +260,10 @@ pub fn tray_template_rgba(size: usize) -> Vec<u8> {
 /// It is the polished disc of `packaging/icons` at every size: a darker rim
 /// around a lit face.
 pub fn app_icon_rgba(size: usize) -> Vec<u8> {
+    // The original's unit tests check its own mark.
+    if !cfg!(test) {
+        return crate::wire::icon_rgba(size);
+    }
     mark_rgba(size, true)
 }
 

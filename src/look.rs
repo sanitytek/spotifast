@@ -39,7 +39,11 @@ pub fn colors(palette: &Palette) -> Colors {
             scrim: Color32::from_black_alpha(if palette.dark { 150 } else { 80 }),
         },
     );
-    colors.shadows = ShadowColors::uniform(palette.shadow, palette.shadow, palette.shadow);
+    colors.shadows = ShadowColors::uniform(
+        Color32::TRANSPARENT,
+        Color32::TRANSPARENT,
+        Color32::TRANSPARENT,
+    );
     // The song table sits on the page as the song lists always did: no
     // background, header band or line under the header. Its rows and
     // headings are its style's (`ui::collection::SongTableStyle`).
@@ -62,8 +66,8 @@ pub fn look(palette: &Palette) -> Look {
         .named("Spotifast")
         .with_theme(Theme::uniform("Spotifast", colors))
         .with_shape(|shape| {
-            // Controls round at 6, cards and menus at 8 (theme.rs RADIUS).
-            shape.radius = f32::from(RADIUS_SMALL + 2);
+            // Everything has straight corners (theme.rs RADIUS).
+            shape.radius = f32::from(RADIUS_SMALL);
             shape.radius_lg = f32::from(RADIUS);
             let [xsmall, small, medium, large] = HEIGHTS;
             shape.controls = ControlSizes {
@@ -90,7 +94,7 @@ pub fn look(palette: &Palette) -> Look {
             metrics.menu.icon_gap = 10.0;
             metrics.menu.separator = 9.0;
             metrics.popover.radius = fastframe_ui::metrics::Corner::Points(f32::from(RADIUS));
-            metrics.dialog.radius = fastframe_ui::metrics::Corner::Points(f32::from(RADIUS + 2));
+            metrics.dialog.radius = fastframe_ui::metrics::Corner::Points(f32::from(RADIUS));
             // Settings rows sit back to back with their text at the top, as
             // Spotifast's did; the space between them is the caller's.
             metrics.settings.row_height = 0.0;
@@ -151,28 +155,26 @@ impl ButtonStyle for PlayIconStyle {
     }
 }
 
-/// The muted rounded button of row and header actions: a surface fill
-/// that lifts on hover, inverted while selected.
+/// The button of row and header actions and of choices: a word, purple under
+/// the mouse, and purple with a line under it while selected.
 pub struct SoftStyle;
 
 impl ButtonStyle for SoftStyle {
     fn paint(&self, ui: &egui::Ui, button: &ButtonConfiguration<'_>) {
-        let theme = button.tokens();
         let state = button.state;
-        let fill = if state.selected {
-            theme.foreground
-        } else if state.hovered {
-            theme.secondary.hover
+        let purple = crate::wire::purple(ui);
+        let mut text = if state.selected || state.hovered {
+            purple
         } else {
-            theme.secondary.background
+            button.tokens().foreground
         };
-        let text = if state.selected {
-            theme.background
-        } else {
-            theme.foreground
-        };
-        button.paint_frame(button.rect.height() / 2.0, fill, None);
+        if !state.enabled {
+            text = ui.visuals().weak_text_color().gamma_multiply(0.7);
+        }
         button.paint_content(ui, text, false);
+        if state.selected {
+            crate::wire::underline(button, 12.0, egui::Stroke::new(2.0, purple));
+        }
         focus_ring(ui, button);
     }
 
@@ -188,7 +190,7 @@ impl ButtonStyle for SoftStyle {
 }
 
 /// Spotifast's focus ring: the accent, two points out, on any button.
-fn focus_ring(ui: &egui::Ui, button: &ButtonConfiguration<'_>) {
+pub fn focus_ring(ui: &egui::Ui, button: &ButtonConfiguration<'_>) {
     if button.state.focused {
         button.painter().rect_stroke(
             button.rect.expand(2.0),
