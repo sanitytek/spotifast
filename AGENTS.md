@@ -6,8 +6,10 @@ These instructions add implementation constraints for coding agents.
 ## This fork's look
 
 This fork is WireTune, and its look is not the original's. Before design work, use the
-skill `frank-augustine-taste` (its page `references/desktop.md`). It is private: without
-access, ask the fork's maintainer instead of guessing. The shapes are in `src/wire.rs`,
+skill `frank-augustine-taste` (its page `references/desktop.md`). It is a private
+submodule in `.claude/skills/frank-augustine-taste`, which a normal clone skips. Get it
+with `git submodule update --init --remote --checkout .claude/skills/frank-augustine-taste`.
+Without access, ask the fork's maintainer instead of guessing. The shapes are in `src/wire.rs`,
 the grid in `src/ui/grid.rs`, fonts and themes in `src/fork.rs`.
 
 ## Product boundaries

@@ -195,7 +195,7 @@ fn progress(app: &App, ui: &mut egui::Ui, step: usize) {
         } else {
             palette.surface_active
         };
-        ui.painter().rect_filled(segment, 2.0, color);
+        ui.painter().rect_filled(segment, 0.0, color);
     }
     if step <= STEPS {
         ui.add_space(8.0);
@@ -525,7 +525,7 @@ pub(super) fn progress_bar(
     response.widget_info(|| {
         egui::WidgetInfo::labeled(egui::Role::ProgressIndicator, ui.is_enabled(), label)
     });
-    ui.painter().rect_filled(rect, 4.0, palette.surface_active);
+    ui.painter().rect_filled(rect, 0.0, palette.surface_active);
     let fill = match fraction {
         Some(fraction) => {
             egui::Rect::from_min_size(rect.min, egui::vec2(rect.width() * fraction, rect.height()))
@@ -541,7 +541,7 @@ pub(super) fn progress_bar(
             )
         }
     };
-    ui.painter().rect_filled(fill, 4.0, palette.accent);
+    ui.painter().rect_filled(fill, 0.0, palette.accent);
 }
 
 fn pairing(app: &mut App, ui: &mut egui::Ui, name: &str) {

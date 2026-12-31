@@ -449,11 +449,11 @@ pub fn episode_row(
             );
         } else if resume.resume_position_ms > 0 && episode.duration_ms > 0 {
             let bar = Rect::from_min_size(pos2(x, footer_y - 2.0), vec2(72.0, 4.0));
-            ui.painter().rect_filled(bar, 2.0, palette.surface_active);
+            ui.painter().rect_filled(bar, 0.0, palette.surface_active);
             let fraction = resume.resume_position_ms as f32 / episode.duration_ms as f32;
             let filled =
                 Rect::from_min_size(bar.min, vec2(bar.width() * fraction.clamp(0.0, 1.0), 4.0));
-            ui.painter().rect_filled(filled, 2.0, palette.accent);
+            ui.painter().rect_filled(filled, 0.0, palette.accent);
             x += 80.0;
         }
     }

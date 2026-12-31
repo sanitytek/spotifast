@@ -352,7 +352,7 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui, data: &Prerelease) {
             },
         );
         if response.hovered() {
-            ui.painter().rect_filled(rect, 4.0, palette.surface_hover);
+            ui.painter().rect_filled(rect, 0.0, palette.surface_hover);
         }
         if response.clicked() {
             response.request_focus();
@@ -424,7 +424,7 @@ pub(super) fn show(app: &mut App, ui: &mut egui::Ui, data: &Prerelease) {
                 if track.as_ref().is_some_and(|track| track.explicit) {
                     ui.add(egui::Label::new(
                         egui::RichText::new("E")
-                            .font(theme::medium(9.0))
+                            .font(theme::medium(11.0))
                             .color(palette.window)
                             .background_color(palette.secondary),
                     ));

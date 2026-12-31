@@ -2858,12 +2858,12 @@ fn eq_slider(ui: &mut egui::Ui, palette: &Palette, label: &str, value: &mut f32,
         }
         if ui.is_rect_visible(rect) {
             let painter = ui.painter();
-            painter.rect_filled(track, 2.0, palette.surface_active);
+            painter.rect_filled(track, 0.0, palette.surface_active);
             let fill = if on { palette.accent } else { palette.dim };
             let (top, bottom) = (y_of(value.max(0.0)), y_of(value.min(0.0)));
             painter.rect_filled(
                 Rect::from_min_max(pos2(track.left(), top), pos2(track.right(), bottom)),
-                2.0,
+                0.0,
                 fill,
             );
             painter.hline(

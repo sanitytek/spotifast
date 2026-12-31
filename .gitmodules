@@ -1,0 +1,5 @@
+[submodule ".claude/skills/frank-augustine-taste"]
+	path = .claude/skills/frank-augustine-taste
+	url = https://github.com/sanitytek/frank-augustine-taste.git
+	branch = main
+	update = none

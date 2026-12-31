@@ -532,7 +532,7 @@ fn row_button(
                 egui::pos2(rect.left(), rect.top() + 4.0),
                 egui::vec2(3.0, (rect.height() - 8.0).max(0.0)),
             );
-            ui.painter().rect_filled(bar, 1, palette.accent);
+            ui.painter().rect_filled(bar, 0, palette.accent);
         }
         let text = egui::Rect::from_min_max(
             egui::pos2(rect.left() + 10.0, rect.top()),

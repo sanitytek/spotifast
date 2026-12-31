@@ -3160,12 +3160,12 @@ pub fn drag_ghost(ctx: &egui::Context, palette: &Palette, locale: Locale) {
 pub(crate) fn explicit_badge(line: &mut Line<'_>, palette: &Palette) {
     let rect = line.square(15.0);
     let painter = line.ui().painter();
-    painter.rect_filled(rect, CornerRadius::same(2), palette.secondary);
+    painter.rect_filled(rect, CornerRadius::ZERO, palette.secondary);
     painter.text(
         rect.center(),
         egui::Align2::CENTER_CENTER,
         "E",
-        theme::bold(9.5),
+        theme::bold(11.0),
         palette.window,
     );
 }
