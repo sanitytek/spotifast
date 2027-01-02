@@ -12,6 +12,15 @@ with `git submodule update --init --remote --checkout .claude/skills/frank-augus
 Without access, ask the fork's maintainer instead of guessing. The shapes are in `src/wire.rs`,
 the grid in `src/ui/grid.rs`, fonts and themes in `src/fork.rs`.
 
+## Working on code
+
+- **Think first.** Say what you're assuming. If a request can mean two different things, ask. If there's a simpler way, say so.
+- **Keep it simple.** Write the least code that does the job. No extra features, settings or abstractions nobody asked for.
+- **Change only what's needed.** Match the existing style. Clean up what your own change left unused. Mention other problems instead of fixing them.
+- **Check the result.** Decide how you'll know it works, then test it. For a bug, reproduce it first. Say what you couldn't test.
+
+These rules are about code. Design work follows the skill `frank-augustine-taste`, where bold ideas are welcome.
+
 ## Product boundaries
 
 - Keep Spotifast a small native Spotify client. Do not add a browser engine,
